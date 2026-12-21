@@ -296,3 +296,42 @@ db.buses.find({
   speed_kmph: 0,
   updated: ISODate('2026-12-16T08:29:00.000Z')
 }
+
+// update a new bus
+
+db.buses.updateOne(
+  { _id: "BUS-104" },
+  [{$set: {
+        pings: {$slice: [{
+              $concatArrays: [
+                { $ifNull: ["$pings", []] },
+                [{
+                    loc: "$loc",
+                    speed_kmph: "$speed_kmph",
+                    updated: "$updated"
+                  }
+                ]
+              ]
+            },-10
+          ]
+        },
+        loc: {
+          type: "Point",
+          coordinates: [80.2420, 13.0510]
+        },
+        speed_kmph: 20,
+        updated: ISODate("2026-12-16T08:34:00Z")
+      }
+    }
+  ]
+);
+
+//output
+
+{
+  acknowledged: true,
+  insertedId: null,
+  matchedCount: 1,
+  modifiedCount: 1,
+  upsertedCount: 0
+}
